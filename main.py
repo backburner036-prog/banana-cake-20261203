@@ -34,6 +34,11 @@ ENTRY = (
 OUTPUT_PATH = "/output/entry.txt"
 MIN_CHARS = 1
 MAX_CHARS = 1000
+# Winner-pattern target band from the coordinator's analysis of the
+# same sponsor's finalised recipe bounty: English winners used 959-993
+# characters, so aim for 950-990 (a soft warning, never a failure).
+TARGET_MIN_CHARS = 950
+TARGET_MAX_CHARS = 990
 
 
 REQUIRED_MARKERS = (
@@ -63,6 +68,13 @@ def validate(text: str) -> None:
         )
     # The file must decode as UTF-8; reject anything that cannot round-trip.
     text.encode("utf-8")
+    # Soft target band (see TARGET_MIN_CHARS above): warn, never fail.
+    if len(text) < TARGET_MIN_CHARS or len(text) > TARGET_MAX_CHARS:
+        print(
+            f"warning: entry is {len(text)} chars, "
+            f"outside the {TARGET_MIN_CHARS}-{TARGET_MAX_CHARS} target band",
+            file=sys.stderr,
+        )
     # Recipe structure: every required section marker must be present,
     # so a later edit cannot silently drop a whole section.
     for marker in REQUIRED_MARKERS:
